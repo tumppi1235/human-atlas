@@ -77,11 +77,13 @@ function render(){
  renderer.clear();renderer.render(scene,camera);
  if(focusScene.children.length){renderer.clearDepth();renderer.render(focusScene,camera)}
 }
+// Both the camera and screen annotations fit the same view at any aspect ratio.
+export function unitsPerPixel(w,h){return Math.max(1.84/h,.89/w)}
 function resize(){
 
  box.w=Math.max(2,stage.clientWidth);box.h=Math.max(2,stage.clientHeight);
  let aspect=box.w/box.h;
- base=Math.max(1.84,.89/aspect);
+ base=box.h*unitsPerPixel(box.w,box.h);
  camera.left=-base*aspect*.5;camera.right=-camera.left;camera.top=base*.5;camera.bottom=-camera.top;
  camera.updateProjectionMatrix();
  const maxPixels=compact.matches?950000:3200000;

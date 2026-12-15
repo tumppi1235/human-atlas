@@ -1,4 +1,4 @@
-import {state as s,init,parts,canvas,orbit,vis,zoom,frame,turn,face,hit,isRelated,thumbnails,invalidate,box} from './render.js';
+import {state as s,init,parts,canvas,orbit,vis,zoom,frame,turn,face,hit,isRelated,thumbnails,invalidate,box,unitsPerPixel,stop} from './render.js';
 import {schedule} from './labels.js';
 import {icon} from './icons.js';
 import joints from './joints.json' with {type:'json'};
@@ -258,6 +258,7 @@ $('present').onclick=()=>presentation(true);$('exit').onclick=()=>presentation(f
 let color=0,strokes=[],stroke,ink=$('ink'),ctx=ink.getContext('2d');
 const penColors=['#ffe376','#79fff0','#ff787f'];
 function draw(b){
+ if(b)stop();
  drawing=b;body.classList.toggle('drawing',b);$('drawbar').hidden=!b;
  if(!b){strokes=[];stroke=null}
  inkAction('redraw');tools();invalidate();
@@ -274,23 +275,30 @@ function paintInk(){
  let b=ink.getBoundingClientRect();
  const ratio=Math.min(2,window.devicePixelRatio||1);
  ink.width=Math.round(b.width*ratio);ink.height=Math.round(b.height*ratio);
- ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=3.5*ratio;
+ const scale=1/unitsPerPixel(ink.width,ink.height);
+ ctx.setTransform(scale,0,0,scale,ink.width/2,ink.height/2);
+ ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=3.5*ratio/scale;
  for(let a of strokes){
+  if(!a.points.length)continue;
   ctx.strokeStyle=a.color;ctx.beginPath();
-  for(let [x,y] of a.points)ctx.lineTo(x*ink.width,y*ink.height);ctx.stroke()
+  ctx.moveTo(...a.points[0]);
+  for(let [x,y] of a.points)ctx.lineTo(x,y);
+  if(a.points.length===1)ctx.lineTo(a.points[0][0]+.01/scale,a.points[0][1]);
+  ctx.stroke()
  }
 }
 function dot(e){
  const b=ink.getBoundingClientRect();
- const prev=stroke.points.at(-1),q=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height];
+ const unit=unitsPerPixel(b.width,b.height);
+ const prev=stroke.points.at(-1),q=[(e.clientX-b.left-b.width/2)*unit,(e.clientY-b.top-b.height/2)*unit];
  stroke.points.push(q);
  const [x,y]=prev||q;
- ctx.strokeStyle=stroke.color;ctx.beginPath();ctx.moveTo(x*ink.width,y*ink.height);
- ctx.lineTo(q[0]*ink.width+.01,q[1]*ink.height+.01);ctx.stroke()
+ ctx.strokeStyle=stroke.color;ctx.beginPath();ctx.moveTo(x,y);
+ ctx.lineTo(q[0]+.01*unit,q[1]);ctx.stroke()
 }
-ink.onpointerdown=e=>{ink.setPointerCapture(e.pointerId);stroke={color:penColors[color],points:[],id:e.pointerId};strokes.push(stroke);dot(e)};
+ink.onpointerdown=e=>{if(stroke)return;ink.setPointerCapture(e.pointerId);stroke={color:penColors[color],points:[],id:e.pointerId};strokes.push(stroke);dot(e)};
 ink.onpointermove=e=>{if(stroke?.id===e.pointerId)dot(e)};
-ink.onpointerup=ink.onpointercancel=()=>stroke=null;
+ink.onpointerup=ink.onpointercancel=e=>{if(stroke?.id===e.pointerId)stroke=null};
 new ResizeObserver(()=>{if(drawing)paintInk()}).observe(ink);
 
 document.addEventListener('pointerdown',e=>{

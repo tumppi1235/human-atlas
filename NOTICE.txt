@@ -15,4 +15,6 @@ https://github.com/ArianArsenal/anatomy-explorer/tree/main/public/models
 
 Human Atlas changes include regrouping structures, editing names and side labels, adding Finnish labels, recoloring tissues, baking ambient occlusion, omitting triradiate cartilage and combining the layers into one file. No endorsement by source authors is implied. Include these credits and release any redistributed adaptations of the model under the same license.
 
-This is a simplified male reference model in one pose. A structure can have multiple pieces, and some structures are grouped or absent. Colors and shading are illustrative. No individual measurements or clinical validation. For education only. Check labels against your anatomy reference before use.
+Further adaptations include removal of duplicate faces, interpolated surface refinement for selected joint structures, and links between joints and related muscles.
+
+This is a simplified male reference model in one pose. A structure can have multiple pieces, and some structures are grouped or absent. Colors, shading and exploded positions are illustrative. No individual measurements or clinical validation. For education only. Check labels against your anatomy reference before use.

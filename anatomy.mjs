@@ -6,19 +6,39 @@ export const regions={
 };
 export const keyBones={shoulder:/^(Humerus|Scapula|Clavicle)$/,ac:/^(Scapula|Clavicle)$/,elbow:/^(Radius|Ulna|Humerus)$/,wrist:/^(Radius|Ulna|Lunate bone|Scaphoid bone|Triquetrum bone|Pisiform bone|Trapezium bone|Trapezoid bone|Hamate bone|Capitate bone)$/,hip:/^(Hip bone|Femur|Sacrum)$/,si:/^(Hip bone|Sacrum|Vertebra L5)$/,knee:/^(Femur|Tibia|Patella|Fibula)$/,ankle:/^(Talus|Tibia|Fibula|Calcaneus|Navicular bone)$/,tmj:/^(Mandible|Temporal bone)$/};
 export const centers=(k,s)=>regions[k].slice(0,3).map((v,i)=>v*(i===0&&s==='r'?-1:1)/1000);
-function regroup(label,side,center,kind,layer){
- if(layer!=='joint')return '';
- if(/sternoclavicular|costoclavicular|interclavicular|interosseous membrane|metacarp|metatarsal|interphalangeal|pubic|obturator|thyro|hyoid|arytenoid|cartilage|rib|costal|intercornual|sacrotuberous|inguinal|cuneo|cuboid|plantar|calcaneonavicular|talonavicular/i.test(label))return '';
- let winner='',best=Infinity;
- for(let k in regions){
-   if(!side)continue;
-   if(k==='ac'&&!/acromioclavicular|conoid|trapezoid ligament/i.test(label))continue;
-   if(k==='tmj'&&!/temporomandibular|stylomandibular|sphenomandibular/i.test(label))continue;
-   const c=centers(k,side),dist=Math.hypot(...center.map((a,i)=>a-c[i]));
-   if(dist<best && dist<regions[k][3]*.00043){best=dist;winner=k}
- }
- return winner;
+// Match the named structures in these assets. A centroid near the ankle, for
+// example, does not make an intercuneiform ligament an ankle ligament.
+const jointTissues={
+ shoulder:/glenohumeral|glenoid labrum|coracohumeral|transverse humeral|coraco-acromial|transverse scapular/i,
+ ac:/acromioclavicular|^conoid ligament$|^trapezoid ligament$/i,
+ elbow:/^(oblique cord|radial collateral ligament|ulnar collateral ligament|annular ligament of radius|quadrate ligament)$/i,
+ wrist:/radio-ulnar|wrist|carpal ligament|scaphotriquetral|scaphotrapeziotrapezoidal|scaphocapitate|triquetrocapitate|triquetrohamate|pisotriquetral|capitohamate|trapezoideocapitate|lunotriquetral|scapholunate|trapeziotrapezoidal|pisohamate|radiocapitate|ulnocapitate|ulnopisiform|ulnotriquetral|ulnolunate/i,
+ hip:/iliofemoral|acetabular|pubofemoral|zona orbicularis|ischiofemoral|ligament of head of femur|frenula capsulae/i,
+ knee:/menisc|tibial collateral|fibular collateral|ligament of knee|cruciate|popliteal|popliteofibular|patellar|ligament of fibular head/i,
+ ankle:/tibiofibular|tibiotalar|tibiocalcaneal|tibionavicular|talofibular|calcaneofibular|talocalcaneal|retinaculum of ankle|fibular retinaculum/i,
+ si:/sacro-iliac|sacrospinous|sacrotuberous|iliolumbar/i,
+ tmj:/temporomandibular|stylomandibular|sphenomandibular/i
+};
+function jointRegion(label){
+ if(/metacarp/i.test(label))return '';
+ return Object.keys(jointTissues).find(key=>jointTissues[key].test(label))||'';
 }
+// Regional teaching sets. These include nearby stabilizers, not only prime
+// movers. A two-joint muscle may be shown in both close-ups. The canonical
+// label, side and original mesh remain shared across views.
+// Sources: StatPearls NBK441844, NBK532948, NBK534779, NBK500017, NBK545158,
+// NBK557988, plus PMC4223291 (hip), PMC7041664 (SI) and PMID 34311007 (AC).
+const regionalMuscles={
+ shoulder:/part of deltoid muscle|^(Supraspinatus|Infraspinatus|Subscapularis|Teres minor|Teres major|Coracobrachialis|Latissimus dorsi) muscle$|of pectoralis major muscle|head of biceps brachii|^Long head of triceps brachii$/,
+ ac:/^(Acromial|Clavicular) part of deltoid muscle$|^(Descending|Transverse) part of trapezius muscle$/,
+ elbow:/head of (biceps brachii|triceps brachii|pronator teres)$|^(Brachialis muscle|Brachioradialis muscle|Anconeus muscle|Supinator)$/,
+ wrist:/carpi (ulnaris|radialis)|^(Palmaris longus muscle|Flexor digitorum profundus|Extensor digitorum|Flexor pollicis longus)$|head of flexor digitorum superficialis$/,
+ hip:/^(Iliacus muscle|Psoas major|Gluteus (maximus|medius|minimus) muscle|Tensor fasciae latae|Piriformis muscle|Quadratus femoris muscle|(Inferior|Superior) gemellus muscle|Obturator (internus|externus)|Adductor (magnus|longus|brevis)|Pectineus muscle|Rectus femoris muscle|Gracilis muscle|Sartorius muscle|Long head of biceps femoris|Semitendinosus muscle|Semimembranosus muscle|Iliotibial tract)$/,
+ knee:/^(Rectus femoris muscle|Vastus (medialis|lateralis|intermedius) muscle|Gracilis muscle|Sartorius muscle|Semitendinosus muscle|Semimembranosus muscle|Popliteus muscle|Plantaris muscle|Iliotibial tract)$|head of (biceps femoris|gastrocnemius)$/,
+ ankle:/head of gastrocnemius$|^(Calcaneal tendon|Soleus muscle|Plantaris muscle|Tibialis (anterior|posterior) muscle|Fibularis (longus|brevis|tertius) muscle|(Flexor|Extensor) (digitorum|hallucis) longus|Tendon of extensor digitorum longus)$/,
+ si:/^(Gluteus maximus muscle|Piriformis muscle|Multifidus lumborum muscle|Quadratus lumborum muscle|Coccygeus muscle)$/,
+ tmj:/part of masseter$|pterygoid muscle$|^Temporalis muscle$/
+};
 function partInfo(node,src,mat){
  const raw=node.name,center=node.translation,sideMatch=raw.match(/\.(l|r)$/);
  let side=sideMatch?.[1]||'',label=raw.replace(/\.[lr]$/,'');
@@ -31,11 +51,15 @@ function partInfo(node,src,mat){
  let layer=bone?'bone':src===1?'muscle':'joint',kind=mat;
  if(/ligament/i.test(label)) {kind='ligament';layer='joint'}
  if(/retinacul|aponeurosis|Iliotibial|Linea alba|arch of|Iliopectineal|fibrous sheath|Trochlea of/i.test(label))kind='fascia';
+ if(/retinaculum/i.test(label))layer='joint';
+ // Eyelid tarsal plates are dense connective tissue (StatPearls NBK482304).
+ if(/^(Superior|Inferior) tarsus$/.test(label))kind='fibrous';
  if(layer==='joint'&&kind==='tendon')kind='fibrous';
  if(/disc of distal|meniscus$|labrum$|symphysis|nucleus pulposus/i.test(label))kind='cartilage';
  if(/sinus of|cells of/i.test(label))kind='cavity';
- const region=regroup(label,side,center,kind,layer);
- return {label,raw,side,center,kind,layer,region};
+ const region=side&&layer==='joint'?jointRegion(label):'';
+ const related=side&&layer==='muscle'?Object.keys(regionalMuscles).filter(k=>regionalMuscles[k].test(label)):[];
+ return {label,raw,side,center,kind,layer,region,related};
 }
 export async function decode(bytes,src){
  await MeshoptDecoder.ready;

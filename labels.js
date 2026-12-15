@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {spread} from './separation.js';
 import {parts,renderLabels,renderer,box,camera,state,compact as phone} from './render.js';
 const ranks=[
  /^(Clavicle|Femur|Patella|Scapula|Humerus|Tibia|Hip bone|Sacrum|Calcaneal tendon|Sternocostal head of pectoralis major muscle|Acromial part of deltoid muscle|Long head of biceps brachii|Rectus femoris muscle|Tibialis anterior muscle|Gluteus maximus muscle|Latissimus dorsi muscle|Medial head of gastrocnemius|Anterior cruciate ligament|Lateral meniscus|Medial meniscus|Glenoid labrum|Acetabular labrum|Anterior talofibular ligament)$/,
@@ -13,12 +14,12 @@ export function schedule(show,name){
  const {w,h}=box;
  const k=new T.Vector3(0,.012,0).project(camera);
  const span=Math.min(.59*w, .49*h*camera.zoom/(camera.top-camera.bottom));
- floor.hidden=!!state.region||state.solo||Math.abs(k.y)>.99||Math.abs(camera.matrixWorld.elements[6])>.25;
+ floor.hidden=!!state.region||state.solo||spread.amount>0||Math.abs(k.y)>.99||Math.abs(camera.matrixWorld.elements[6])>.25;
  Object.assign(floor.style,{width:span+'px',left:w*(1+k.x)/2+'px',height:span*.18+'px',top:(1-k.y)*h/2-span*.076+'px'});
  clearTimeout(timer);
- const key=camera.matrixWorld.elements.join('/')+'/'+camera.zoom+'/'+w+'/'+h;
- if(key!==prev||!show)el.replaceChildren();prev=key;
- if(show)timer=setTimeout(()=>paint(name),phone.matches?210:115);
+ const key=camera.matrixWorld.elements.join('/')+'/'+camera.zoom+'/'+w+'/'+h+'/'+spread.amount;
+ if(key!==prev||!show||spread.moving)el.replaceChildren();prev=key;
+ if(show&&!spread.moving)timer=setTimeout(()=>paint(name),phone.matches?210:115);
 }
 function paint(name){
  const {w,h}=box,sc=Math.min(1,(phone.matches?370:500)/h,(phone.matches?560:780)/w),W=Math.round(w*sc),H=Math.round(h*sc);

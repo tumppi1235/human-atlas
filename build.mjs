@@ -54,7 +54,7 @@ for(const p of parts){
  let parent=roots[layer];
  if(region)parent=group(sides[side]+' · '+joints[region].en+' · nearby tissues',parent,{joint:joints[region].latin,fi:joints[region].fi});
  else parent=group(layer+' · '+sides[side],parent);
- gltf.nodes[parent].children.push(gltf.nodes.push({name,mesh,extras:{layer,kind,fi,side:sides[side],source:p.raw}})-1);
+ gltf.nodes[parent].children.push(gltf.nodes.push({name,mesh,extras:{layer,kind,fi,side:sides[side],source:p.raw,relatedJoints:region?[region]:p.related}})-1);
 }
 gltf.buffers.push({byteLength:size});
 let json=Buffer.from(JSON.stringify(gltf));json=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,32)]);

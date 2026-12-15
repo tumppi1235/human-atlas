@@ -3,6 +3,10 @@ import {schedule} from './labels.js';
 import {icon} from './icons.js';
 import joints from './joints.json' with {type:'json'};
 import {regions,centers} from './anatomy.mjs';
+import {detailFor} from './anatomy-details.js';
+import {spread,clearSpread,setSpread} from './separation.js';
+import {defaults} from './explode.js';
+import {panel,dismissSettings} from './spread-panel.js';
 const $=id=>document.getElementById(id),body=document.body;
 const media=matchMedia('(max-width:900px),(max-height:550px)');
 let fi=false,more=false,labels=true,present=false,drawing=false,imgs={},ready=false,pan=false;
@@ -53,7 +57,7 @@ function ui(){
  ['muscle','bone','joint'].map(k=>'<div class="layer" data-layer="'+k+'"><div class="row">'+icon(k,20)+'<b>'+lnames()[k]+'</b><span class="percent"></span>'+btn('toggle-'+k,'eye',lnames()[k],'plain')+'</div><input type="range" min="0" max="100" step="1" aria-label="'+lnames()[k]+' '+t('opacity','peittävyys')+'"></div>').join('')+
  '<button id="split" role="switch" data-a="split">'+icon('split',19)+t('Split view','Jaettu näkymä')+'<span class="switch"></span></button>';
  $('views').innerHTML=Object.keys(views).map((k,i)=>btn(k,'',t(['Front','Back','Left','Right'][i],['Edestä','Takaa','Vasen','Oikea'][i]),'',t(['Front','Back','Left','Right'][i],['Edestä','Takaa','Vasen','Oikea'][i]))).join('');
- refresh();
+ panel(t);refresh();
 }
 function updateSliders(){
  document.querySelectorAll('.layer').forEach(row=>{
@@ -64,6 +68,11 @@ function updateSliders(){
   b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',v>0);
  });
  $('split').setAttribute('aria-checked',s.split);
+ const exp=$('openSpread')||document.createElement('button');
+ exp.id='openSpread';exp.dataset.a='explode';
+ exp.innerHTML=icon('explode',18)+t('Exploded view','Räjäytyskuva')+'<span class="switch"></span>';
+ exp.setAttribute('role','switch');exp.setAttribute('aria-checked',String(spread.open));
+ if(!exp.isConnected)$('layers').append(exp);
 }
 function jumpPanel(){
  const card=(k,i)=>'<button data-a="joint-'+k+'" class="'+act(s.region===k)+'">'+(i<6?(imgs[k]?'<img alt="" src="'+imgs[k]+'">':'')+shortJoint(k):jointName(k)+icon('chev',15))+'</button>';
@@ -71,28 +80,34 @@ function jumpPanel(){
 }
 function tools(){
  $('tools').innerHTML=btn('plus','plus',t('Zoom in','Lähennä'))+btn('minus','minus',t('Zoom out','Loitonna'))+btn('fit','focus',t('Recenter','Keskitä'))+'<hr>'+btn('labels','labels',t('Labels','Nimet'),act(labels))+btn('pen','pen',t('Draw on screen','Piirrä näytölle'),act(drawing))+btn('pan','hand',t('Pan instead of rotate','Siirrä mallia'),act(pan))+'<hr>'+btn('reset','reset',t('Reset all','Palauta kaikki'));
+ $('tools').querySelector('[data-a="labels"]').insertAdjacentHTML('beforebegin',btn('explode','explode',t('Exploded view','Räjäytyskuva'),act(spread.open)));
  if(s.hidden.size)$('tools').innerHTML+=btn('restore','eye',t('Restore hidden parts','Näytä piilotetut osat'));
 }
 function details(){
  const r=s.region,p=s.pick,el=$('details');
  const open=!!(p||r);body.classList.toggle('inspecting',open);el.hidden=!open;
- if(!open)return;
+ if(!open){body.classList.remove('readout');return}
  let side=p?p.side:s.side;
  const pair=r&&!p||side&&parts.some(q=>q.label===p.label&&q.side&&q.side!==side);
  const sideBar=pair?'<div class="sideTabs">'+['r','l'].map(k=>btn('side-'+k,'',letter(k),act(side===k),letter(k))).join('')+'</div>':'';
  let content='<div class="between"><div class="meta">'+icon(p?p.layer:'joint',18)+(p?kind(p):t('Joint','Nivel'))+(side?' · '+letter(side):'')+'</div>'+btn('close','x',t('Close','Sulje'),'plain')+'</div>';
+ if(spread.open)content='<div class="peek"><button data-a="readout" aria-expanded="'+body.classList.contains('readout')+'">'+icon(p?p.layer:'joint',17)+'<span>'+(p?name(p):jointName(r))+(side?' · '+letter(side):'')+'</span>'+icon('down',16)+'</button>'+btn('close','x',t('Close','Sulje'),'plain')+'</div>'+content;
  if(p){
+  const note=detailFor(p);
   content+='<h2>'+name(p)+'</h2><div class="sub">'+(fi?escape(p.en):escape(p.fi))+'</div>'+sideBar+
+   (note?'<p class="note">'+escape(fi?note.fi:note.en)+' <a href="'+escape(note.url)+'" target="_blank" rel="noopener noreferrer">'+escape(note.source)+' ↗</a></p>':'')+
    '<div class="buttons">'+btn('focus','focus',t('Focus','Kohdista'),'',t('Focus','Kohdista'))+btn('solo','isolate',t('Isolate','Eristä'),act(s.solo),s.solo?t('Restore','Palauta'):t('Isolate','Eristä'))+'</div>'+
    '<div class="buttons">'+btn('hide','off',t('Hide','Piilota'),'',t('Hide','Piilota'))+btn('xray','layers',t('Show through other structures','Näytä peittävien rakenteiden läpi'),act(s.xray),t('X-ray','Läpivalaisu'))+'</div>';
   if(s.xray&&!s.solo)content+='<p class="sub">'+t('The highlight shows through overlying tissue.','Korostus näkyy peittävien kudosten läpi.')+'</p>';
   if(r||p.region)content+=btn('joint-'+(r||p.region),'arrow',jointName(r||p.region),'wide',jointName(r||p.region));
+  else for(const k of p.related)content+=btn('joint-'+k,'joint',jointName(k),'wide',jointName(k));
  }else{
   let j=joints[r];
   content+='<h2>'+jointName(r)+'</h2><div class="sub"><em>'+j.latin+'</em></div>'+sideBar+'<p>'+j.description[fi?'fi':'en']+'</p>'+
-    '<div class="buttons">'+btn('solo','isolate',t('Isolate joint','Eristä nivel'),act(s.solo),s.solo?t('Show context','Näytä ympäristö'):t('Isolate joint','Eristä nivel'))+'</div>';
+    '<div class="buttons">'+btn('explode','explode',t('Exploded view','Räjäytyskuva'),act(spread.open),spread.open?t('Assemble','Kokoa'):t('Explode','Räjäytä'))+
+    (spread.open?btn('toggle-muscle','muscle',lnames().muscle,act(s.a.muscle>0),lnames().muscle):btn('solo','isolate',t('Isolate joint','Eristä nivel'),act(s.solo),s.solo?t('Show context','Näytä ympäristö'):t('Isolate joint','Eristä nivel')))+'</div>';
   let nearby=parts.filter(isRelated).sort((a,b)=>rank(a)-rank(b)||a.label.localeCompare(b.label));
-  content+='<div class="related"><div class="caption">'+t('Nearby structures','Lähirakenteet')+'</div>'+nearby.map(q=>'<button data-id="'+q.id+'" data-layer="'+q.layer+'">'+name(q)+icon('chev',14)+'</button>').join('')+'</div>';
+  for(const muscle of [false,true])content+='<div class="related"><div class="caption">'+(muscle?t('Related muscles and tendons','Lihakset ja jänteet'):t('Joint structures','Nivelen rakenteet'))+'</div>'+nearby.filter(q=>(q.layer==='muscle')===muscle).map(q=>'<button data-id="'+q.id+'" data-layer="'+q.layer+'">'+name(q)+icon('chev',14)+'</button>').join('')+'</div>';
  }
  el.innerHTML=content;el.scrollTop=0;
 }
@@ -110,6 +125,7 @@ function repaint(){
 
 let snapshot;
 function prepare(){
+ body.classList.remove('readout');
  if(!snapshot)snapshot={a:{...s.a},split:s.split};
  s.solo=false;s.pick=null;s.xray=true;
 }
@@ -129,10 +145,13 @@ function pick(p,focus=false,fromSearch=false){
  if(fromSearch&&s.region)close(false);
  prepare();s.pick=p;s.hidden.delete(p);
  if(p.side)s.side=p.side;
+ if(s.region&&p.layer==='muscle'&&s.a.muscle===0)s.a.muscle=.28;
  refresh();
  if(focus)requestAnimationFrame(()=>frame(p));
 }
 function reset(){
+ resumeSplit=false;
+ clearSpread();Object.assign(spread,defaults);panel(t);
  snapshot=null;s.a={bone:1,muscle:1,joint:1};s.split=true;s.pick=null;s.region=null;s.solo=false;s.hidden.clear();s.side='r';labels=true;more=false;
  setPan(false);refresh();requestAnimationFrame(()=>frame());
 }
@@ -145,6 +164,30 @@ function change(k,v){
  updateSliders();details();vis();
 }
 function setPan(value){pan=value;orbit.mouseButtons.LEFT=value?2:0;orbit.touches.ONE=value?1:0;tools()}
+let resumeSplit=false;
+function leaveExplosion(){
+ if(resumeSplit&&!s.region&&s.a.muscle>0)s.split=true;
+ resumeSplit=false;
+ clearSpread();panel(t);
+}
+function toggleExplosion(){
+ menu(false);body.classList.remove('readout');
+ if(spread.open){
+  leaveExplosion();refresh();
+  if(s.region||s.pick)frame(s.region?null:s.pick);
+  return;
+ }
+ if(s.solo&&s.pick)s.solo=false;
+ if(!s.region&&s.pick?.region){
+  const p=s.pick;
+  prepare();s.region=p.region;s.pick=p;s.side=p.side;s.split=false;s.a={bone:1,joint:1,muscle:0};
+ }
+ resumeSplit=s.split;
+ s.split=false;spread.open=true;panel(t);refresh();
+ if(s.region)frame();
+ else if(s.pick&&spread.mode!=='focus')frame();
+ setSpread(.83,true);
+}
 function action(a){
  if(!ready)return;
  if(a==='pen'){draw(!drawing);return}
@@ -160,6 +203,8 @@ function action(a){
    if(q){const solo=s.solo,xray=s.xray;pick(q,!s.region);s.solo=solo;s.xray=xray;refresh();if(s.region)frame()}
   }else joint(s.region,side)
  }else switch(a){
+  case 'explode':toggleExplosion();break;
+  case 'readout':body.classList.toggle('readout');details();break;
   case 'reset':reset();break;
   case 'fit':frame(s.pick);break;
   case 'focus':frame(s.pick);break;
@@ -167,11 +212,11 @@ function action(a){
   case 'plus':zoom(1.43);break;
   case 'minus':zoom(.7);break;
   case 'pan':setPan(!pan);break;
-  case 'split':s.split=!s.split;s.solo=false;if(s.split)s.a={bone:1,muscle:1,joint:1};if(s.region||s.pick){s.region=null;s.pick=null;snapshot=null;requestAnimationFrame(()=>frame())}refresh();break;
+  case 'split':resumeSplit=false;s.split=!s.split;s.solo=false;if(s.split)s.a={bone:1,muscle:1,joint:1};if(s.region||s.pick){s.region=null;s.pick=null;snapshot=null;requestAnimationFrame(()=>frame())}refresh();break;
   case 'close':if(s.region&&s.pick)joint(s.region);else close();break;
   case 'more':more=!more;jumpPanel();if(more)$('controls').scrollTop=$('controls').scrollHeight;break;
   case 'restore':s.hidden.clear();refresh();break;
-  case 'solo':s.solo=!s.solo;refresh();if(s.solo||s.region)frame(s.solo?s.pick:null);break;
+  case 'solo':if(spread.open&&s.pick)leaveExplosion();s.solo=!s.solo;refresh();if(s.solo||s.region)frame(s.solo?s.pick:null);break;
   case 'xray':s.xray=!s.xray;s.solo=false;refresh();break;
   case 'hide':{
    let p=s.pick;s.hidden.add(p);s.solo=false;
@@ -190,7 +235,7 @@ function search(){
   if(tokens.every(k=>text.includes(k)))all.push({r,side,layer:'joint',text:jointName(r),score:0});
  }
  if(q)for(let p of parts){
-  let x=norm(p.en+' '+p.fi+' '+(aka[p.label]||'')+' '+(p.side==='r'?'right oikea':p.side?'left vasen':'')+' '+(p.region?shortJoint(p.region):'')+
+  let x=norm(p.en+' '+p.fi+' '+p.label+' '+(aka[p.label]||'')+' '+(p.side==='r'?'right oikea':p.side?'left vasen':'')+' '+(p.region?shortJoint(p.region):'')+' '+p.related.map(shortJoint).join(' ')+
    (/^(Rectus femoris|Vastus )/.test(p.label)?' quadriceps quads etureisi':'')+
    (/biceps femoris|^Semitendinosus|^Semimembranosus/.test(p.label)?' hamstrings takareisi':'')+
    (/spinatus|Subscapularis|Teres minor/.test(p.label)?' rotator cuff kiertajakalvosin':'')+
@@ -225,6 +270,7 @@ function showHelp(){
  $('instructions').innerHTML='<div class="title">Human Atlas'+btn('dialogClose','x',t('Close','Sulje'))+'</div><p>'+
  t('Drag to rotate. Scroll or pinch to zoom. Right-drag or use two fingers to pan. Tap a structure to highlight it, or double-click to focus.','Kierrä vetämällä ja zoomaa hiiren rullalla tai nipistämällä. Siirrä kahdella sormella tai hiiren oikealla painikkeella. Korosta rakenne napauttamalla tai kohdista kaksoisnapsauttamalla.')+'</p><p>'+
  t('Left and right refer to the model. Split view hides the muscles on its right side. Joint close-ups start with muscles hidden. Adjust any layer to see the surrounding tissue.','Vasen ja oikea viittaavat mallin puoliin. Jaettu näkymä piilottaa oikean puolen lihakset. Nivelten lähikuvissa lihakset ovat aluksi piilossa. Voit säätää kerroksia itse.')+'</p><p>'+
+ t('Press E or choose Exploded view to separate the body or a joint. Tap the strategy name for settings. Slide to 0% to see the original position. Separation and guide lines are illustrative and do not show joint motion or attachments.','Paina E tai valitse Räjäytyskuva. Napauta menetelmän nimeä muuttaaksesi asetuksia. Palauta alkuperäinen asento liu’uttamalla säädin nollaan. Osien siirtymät ja yhdysviivat havainnollistavat erottelua. Ne eivät kuvaa nivelen liikettä tai kiinnityskohtia.')+'</p><p>'+
  t('Press / to search, D to draw and Esc to exit. Drawings clear when you leave drawing mode.','Haku avautuu näppäimellä / ja piirtotila näppäimellä D. Esc sulkee tilan. Piirrokset poistuvat piirtotilasta poistuttaessa.')+'</p><p>'+
  t('This simplified male model is for education. It has not been clinically validated. Check labels against your anatomy reference. Colors distinguish tissues and do not indicate injury.','Yksinkertaistettu miehen malli on tarkoitettu opetukseen. Sitä ei ole kliinisesti validoitu. Tarkista nimet anatomian lähteestä. Värit erottavat kudoksia eivätkä osoita vammoja.')+'</p><details><summary>'+t('Joint references','Nivelten lähteet')+'</summary><p>'+
  keys.map(k=>'<a target="_blank" rel="noopener noreferrer" href="'+joints[k].sources[0]+'">'+jointName(k)+'</a>').join(' · ')+'</p></details>';
@@ -249,6 +295,7 @@ keyboardHeight();
 window.visualViewport?.addEventListener('resize',keyboardHeight);
 function presentation(b){
  if(drawing)draw(false);
+ dismissSettings();
  present=b;body.classList.toggle('presenting',b);menu(false);$('exit').hidden=!b;
  if(b)document.documentElement.requestFullscreen?.().catch(()=>{});
  else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
@@ -326,14 +373,17 @@ document.addEventListener('keydown',e=>{
  if($('help').open||!ready||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.key==='Escape'){
   if(!$('results').hidden)endSearch();
+  else if(dismissSettings())return;
   else if(drawing)draw(false);
   else if(present)presentation(false);
   else if(body.classList.contains('menu'))menu(false);
+  else if(spread.open)action('explode');
   else if(s.pick||s.region)action('close');
   else if(pan)setPan(false);
   return;
  }
- if(e.target.matches('input'))return;
+ if(e.target.matches('input,select'))return;
+ if(e.key.toLowerCase()==='e'&&!present&&!e.repeat)action('explode');
  if(e.key==='/'&&!present){e.preventDefault();search();$('query').focus()}
  if(e.key.toLowerCase()==='d'&&!present)draw(!drawing);
  if(e.key.toLowerCase()==='r')action('reset');

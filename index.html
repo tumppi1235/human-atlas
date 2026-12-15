@@ -143,6 +143,74 @@ dialog{background:#182432;max-width:min(520px,93vw);max-height:84dvh;padding:24p
  body.presenting{--bar:calc(var(--t) + 6px);--right:calc(var(--r) + 56px)}
  #exit{width:44px;padding:0;font-size:0;gap:0}
 }
+/* The separation dock replaces the camera shortcuts while it is active. */
+#openSpread{width:100%;padding:0;gap:10px;justify-content:start;margin-top:3px;font-size:13.5px}
+#openSpread:hover,#openSpread[aria-checked=true]{color:var(--a);background:none}
+#openSpread[aria-checked=true] .switch{background:var(--a);justify-content:flex-end}
+#openSpread[aria-checked=true] .switch:after{background:#133c3b}
+.note a{display:inline-block;font-size:12px;text-underline-offset:3px}
+.spreading #views,.spreading #hint,.spreading #credit,.peek,.menu #spreadDock,.drawing #spreadDock,.presenting #spreadDock{display:none}
+#spreadDock,#spreadSettings{--c:var(--a);position:absolute;background:#17242ff7;z-index:5}
+#spreadDock{bottom:15px;left:calc((100% + var(--left) - var(--right))/2);transform:translateX(-50%);width:min(485px,100% - var(--left) - var(--right));border-radius:14px;display:flex;align-items:center;padding:5px;gap:6px}
+#spreadDock button{padding:0 6px;min-width:36px;min-height:40px;font-size:13px}
+#spreadDock #modes{background:#d9ecff0b;padding:0 10px;max-width:43%;gap:6px}
+#modes span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spreadDock #modes[aria-expanded=true]{background:#69d7cc1f;color:var(--a)}
+#spreadDock #spreadPlay{background:var(--a);color:#11282b;min-width:40px}
+#spreadDock input,#spreadSettings input[type=range]{margin:0;min-width:0;flex:1;height:32px}
+#spreadDock output,#spreadSettings output{color:var(--a);min-width:36px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+#spreadSettings{top:calc(var(--bar) + var(--g));left:var(--g);width:min(328px,100% - var(--g)*2);max-height:calc(100% - var(--bar) - var(--g) - 80px);padding:0 16px 10px;overflow:auto;overscroll-behavior:contain;background:#182633;box-shadow:0 14px 42px #050b134d}
+.adjusting #controls{visibility:hidden}
+#spreadSettings .title{position:sticky;top:0;padding:7px 0;z-index:1;background:#182633}
+#dismiss{padding:5px}
+.strategies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.strategies button{padding:4px 9px;justify-content:start;font-size:13px;border:1px solid var(--line);background:#d9e8ff06}
+.strategies button:last-child{grid-column:span 2}
+.strategies button:hover,.strategies button[aria-pressed=true]{color:var(--a);border-color:#77e1d04d;background:#77e1d013}
+.modeHint{font-size:13px;line-height:1.45;margin:10px 0 12px;color:#b8cbd8}
+.spreadOptions,.checks{border-top:1px solid var(--line);padding-top:7px}
+.spreadOptions label,.gap,.checks label,.explFoot{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;min-height:39px}
+.spreadOptions select{color:#e2ebf2;background:#101b25;border:1px solid var(--line);border-radius:8px;padding:6px 9px;width:57%;font:inherit}
+.checks label{justify-content:start;min-height:33px;cursor:pointer}
+.checks input{margin:0;accent-color:var(--a);width:17px;height:17px}
+.explFoot{font-size:11.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.explFoot button{font-size:12px;color:var(--a);padding:0 3px;white-space:nowrap}
+@media(min-width:901px) and (max-width:1100px) and (min-height:551px){
+ .spreading.inspecting #spreadDock{left:var(--g);width:calc(100% - 365px);transform:none}
+ .spreading.inspecting #controls{bottom:82px}
+}
+@media(max-width:900px),(max-height:550px){
+ #openSpread{margin:0;min-height:44px}
+ .spreading:not(.menu):not(.presenting){--bottom:calc(var(--dock) + 60px)}
+ .spreading.inspecting:not(.menu):not(.presenting){--bottom:calc(var(--dock) + 113px)}
+ .spreading.inspecting.readout:not(.menu):not(.presenting){--bottom:calc(var(--dock) + var(--sheet) + 62px)}
+ .spreading.inspecting #details{bottom:calc(var(--dock) + 58px);border-radius:13px}
+ .spreading.inspecting #details>.between,.spreading.inspecting:not(.readout) #details>:not(.peek){display:none}
+ .spreading.inspecting:not(.readout) #details{padding-bottom:0}
+ .spreading .peek{display:flex;align-items:center;position:sticky;top:0;z-index:1;background:#17232f;margin:0 -8px}
+ .peek button:first-child{min-width:0;flex:1;justify-content:start;text-align:left;color:var(--a);height:44px;gap:7px;font-size:14px}
+ .peek span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .peek button:first-child svg:last-child{margin-left:auto;transform:rotate(180deg)}
+ .readout .peek button:first-child svg:last-child{transform:none}
+ #spreadDock{bottom:var(--dock);width:min(466px,100% - var(--l) - var(--r) - 12px);left:calc((100% + var(--l) - var(--r))/2);gap:5px;padding:4px;background:#17232f}
+ #spreadDock #modes{max-width:32%;padding:0 7px;font-size:12px;min-width:34px}
+ #spreadDock input{height:40px}
+ #spreadDock button{min-width:35px}
+ #spreadSettings{top:auto;bottom:calc(var(--dock) + 59px);left:calc(var(--l) + 7px);width:min(385px,100% - var(--l) - var(--r) - 14px);max-height:calc(100% - var(--bar) - var(--dock) - 66px);z-index:7}
+ .adjusting #details{visibility:hidden}
+ .strategies button,.spreadOptions label,.checks label,.gap{min-height:44px}
+ .spreadOptions select{min-height:40px;font-size:14px}
+ .spreading.inspecting.readout #details{max-height:min(var(--sheet),34dvh)}
+}
+@media(max-width:365px){#spreadDock #modes{gap:4px;padding:0 4px}#spreadDock{gap:2px}.strategies button{font-size:12px;gap:4px;padding:3px 4px}}
+@media(min-width:500px) and (max-height:550px),(orientation:landscape) and (min-width:500px) and (max-width:900px){
+ .spreading:not(.menu):not(.presenting),.spreading.inspecting:not(.menu):not(.presenting),.spreading.inspecting.readout:not(.menu):not(.presenting){--bottom:calc(var(--dock) + 57px)}
+ .spreading.inspecting #details,.spreading.inspecting.readout #details{bottom:auto;max-height:calc(100% - var(--bar) - var(--b) - 12px)}
+ #spreadDock{left:calc((100% + var(--left) - var(--right))/2);width:min(465px,100% - var(--left) - var(--right))}
+ #spreadSettings{left:auto;right:calc(var(--r) + 7px);top:calc(var(--bar) + 6px);bottom:auto;max-height:calc(100% - var(--bar) - var(--b) - 12px);width:min(313px,56vw)}
+ .adjusting:not(.inspecting) #spreadSettings{max-height:calc(100% - var(--bar) - var(--b) - 68px)}
+ .spreading.inspecting #spreadDock #modes{min-width:27px}
+}
 </style></head>
 <body>
 <header>
@@ -163,6 +231,8 @@ dialog{background:#182432;max-width:min(520px,93vw);max-height:84dvh;padding:24p
 <div id="tools" class="panel"></div>
 <div id="drawbar" class="panel" hidden></div>
 <div id="views" class="panel"></div>
+<div id="spreadDock" class="panel" hidden></div>
+<section id="spreadSettings" class="panel" hidden></section>
 <div id="hint"></div><div id="credit"><button id="about">Z-Anatomy · CC BY-SA 4.0</button></div>
 <button id="exit" class="panel" hidden></button>
 <div id="tip" hidden></div>
@@ -183,7 +253,9 @@ https://github.com/ArianArsenal/anatomy-explorer/tree/main/public/models
 
 Human Atlas changes include regrouping structures, editing names and side labels, adding Finnish labels, recoloring tissues, baking ambient occlusion, omitting triradiate cartilage and combining the layers into one file. No endorsement by source authors is implied. Include these credits and release any redistributed adaptations of the model under the same license.
 
-This is a simplified male reference model in one pose. A structure can have multiple pieces, and some structures are grouped or absent. Colors and shading are illustrative. No individual measurements or clinical validation. For education only. Check labels against your anatomy reference before use.
+Further adaptations include removal of duplicate faces, interpolated surface refinement for selected joint structures, and links between joints and related muscles.
+
+This is a simplified male reference model in one pose. A structure can have multiple pieces, and some structures are grouped or absent. Colors, shading and exploded positions are illustrative. No individual measurements or clinical validation. For education only. Check labels against your anatomy reference before use.
 
 
 The MIT License

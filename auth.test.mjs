@@ -4,12 +4,20 @@ import {randomBytes} from 'node:crypto';
 const key=randomBytes(32).toString('hex'),password=randomBytes(20).toString('hex');
 const origin='https://atlas.example',cred='tester:'+password;
 const request=(path,options={})=>new Request(origin+path,options);
-const login=(password,site=origin)=>request('/login',{method:'POST',headers:{origin:site},body:new URLSearchParams({username:'tester',password})});
+const login=(password,site=origin,headers={})=>request('/login',{method:'POST',headers:{origin:site,...headers},body:new URLSearchParams({username:'tester',password})});
 const check=req=>authorize(req,cred,key);
 assert.equal((await authorize(request('/'),undefined,key)).status,503);
-assert.equal((await check(request('/'))).status,200);
+const home=await check(request('/'));
+assert.equal(home.status,200);
+assert.equal(home.headers.get('referrer-policy'),'same-origin');
 assert.equal((await check(login('incorrect'))).status,401);
 assert.equal((await check(login(password,'https://different.example'))).status,403);
+assert.equal((await check(login(password,'null'))).status,403);
+assert.equal((await check(login(password,'null',{'sec-fetch-site':'same-origin'}))).status,303);
+for(const site of ['cross-site','same-site','none']){
+ assert.equal((await check(login(password,origin,{'sec-fetch-site':site}))).status,403);
+ assert.equal((await check(request('/logout',{method:'POST',headers:{origin,'sec-fetch-site':site}}))).status,403);
+}
 const res=await check(login(password));assert.equal(res.status,303);
 const set=res.headers.get('set-cookie');
 for(const part of ['Secure','HttpOnly','SameSite=Lax','Max-Age=43200'])assert.ok(set.includes(part));

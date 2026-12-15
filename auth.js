@@ -1,7 +1,7 @@
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 
 const ttl=12*3600, cookie='__Host-atlas';
-const base={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'};
+const base={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin'};
 function digest(text){return createHash('sha256').update(text).digest()}
 function form(message=''){
  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -25,15 +25,16 @@ function form(message=''){
 function redirect(value,maxAge){
  return new Response(null,{status:303,headers:{...base,Location:'/', 'Set-Cookie':cookie+'='+value+'; Path=/; Max-Age='+maxAge+'; Secure; HttpOnly; SameSite=Lax'}});
 }
-const deny=(status=401)=>new Response(null,{status,headers:base});
+const deny=(status=401)=>new Response(status===503?'Sign-in is unavailable.':'Please open the Human Atlas home page and sign in.',{status,headers:base});
 export async function authorize(req,credential,key){
  if(!credential||!key||!/^.+:.+$/.test(credential))return deny(503);
  const url=new URL(req.url);
  const now=Math.floor(Date.now()/1000);
  const signature=expiry=>createHmac('sha256',key).update(credential+'|'+expiry).digest('hex');
  if(req.method==='POST'){
-  const origin=req.headers.get('origin');
-  if(!origin||origin!==url.origin)return deny(403);
+  // Prefer browser-provided fetch metadata. Older browsers must send the exact Origin.
+  const site=req.headers.get('sec-fetch-site');
+  if(site!==null ? site!=='same-origin' : req.headers.get('origin')!==url.origin)return deny(403);
   if(url.pathname==='/logout')return redirect('',0);
   if(url.pathname!=='/login'||!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return deny(400);
   if(Number(req.headers.get('content-length'))>4096)return deny(413);

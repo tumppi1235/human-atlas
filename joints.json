@@ -1,0 +1,114 @@
+{
+  "tmj": {
+    "en": "Jaw joint (TMJ)",
+    "fi": "Leukanivel",
+    "latin": "Articulatio temporomandibularis",
+    "description": {
+      "en": "The joints just in front of your ears let your lower jaw move up, down and sideways as you chew.",
+      "fi": "Korvien edessä olevat leukanivelet antavat alaleuan liikkua pureskellessa ylös, alas ja sivuille."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/head/joints/temporomandibular/",
+      "https://www.terveyskirjasto.fi/tvk00018"
+    ]
+  },
+  "ac": {
+    "en": "Acromioclavicular joint (AC)",
+    "fi": "Olkalisäke-solisluunivel (AC)",
+    "latin": "Articulatio acromioclavicularis",
+    "description": {
+      "en": "At the top of your shoulder, the outer end of your collarbone meets a bony tip of your shoulder blade.",
+      "fi": "Olkapään päällä solisluun ulkopää kohtaa lapaluun ulokkeen eli olkalisäkkeen."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/upper-limb/joints/acromioclavicular/",
+      "https://www.terveyskirjasto.fi/ltt03856/ac-nivel"
+    ]
+  },
+  "shoulder": {
+    "en": "Shoulder joint",
+    "fi": "Olkanivel",
+    "latin": "Articulatio glenohumeralis",
+    "description": {
+      "en": "The rounded head of your upper arm bone moves in a shallow socket in your shoulder blade as you lift or rotate your arm.",
+      "fi": "Kun nostat tai kierrät käsivartta, olkaluun pyöreä pää liikkuu lapaluun matalassa nivelkuopassa."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/upper-limb/joints/shoulder/"
+    ]
+  },
+  "elbow": {
+    "en": "Elbow joint",
+    "fi": "Kyynärnivel",
+    "latin": "Articulatio cubiti",
+    "description": {
+      "en": "Your elbow works like a hinge when you bend and straighten your arm.",
+      "fi": "Kyynärnivel toimii saranan tavoin, kun koukistat ja ojennat käsivartta."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/upper-limb/joints/elbow-joint/"
+    ]
+  },
+  "wrist": {
+    "en": "Wrist joint",
+    "fi": "Ylempi rannenivel",
+    "latin": "Articulatio radiocarpea",
+    "description": {
+      "en": "This joint helps your hand bend forward, backward and from side to side at the wrist.",
+      "fi": "Tämä nivel on mukana, kun taivutat rannetta kämmenen tai kämmenselän suuntaan tai sivuille."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/upper-limb/joints/wrist-joint/",
+      "https://www.terveyskirjasto.fi/ltt03808"
+    ]
+  },
+  "si": {
+    "en": "Sacroiliac joint (SI)",
+    "fi": "Risti-suoliluunivel (SI)",
+    "latin": "Articulatio sacroiliaca",
+    "description": {
+      "en": "This joint connects the sacrum at the base of your spine to the broad wing of your pelvis and moves only a little.",
+      "fi": "Selkärangan alaosan ristiluu ja lantion leveä suoliluu kohtaavat tässä nivelessä, joka liikkuu vain vähän."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/pelvis/bones/sacroiliac-joint/"
+    ]
+  },
+  "hip": {
+    "en": "Hip joint",
+    "fi": "Lonkkanivel",
+    "latin": "Articulatio coxae",
+    "description": {
+      "en": "The rounded head of your thigh bone moves in a deep socket in your pelvis as you lift or turn your leg.",
+      "fi": "Kun nostat tai kierrät jalkaa, reisiluun pyöreä pää liikkuu lantion syvässä lonkkamaljassa."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/lower-limb/joints/hip-joint/"
+    ]
+  },
+  "knee": {
+    "en": "Knee joint",
+    "fi": "Polvinivel",
+    "latin": "Articulatio genus",
+    "description": {
+      "en": "Your knee bends and straightens, and when it is bent your lower leg can also turn a little.",
+      "fi": "Polvi koukistuu ja ojentuu, ja polven ollessa koukussa sääri voi myös kiertyä hieman."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/lower-limb/joints/knee-joint/"
+    ]
+  },
+  "ankle": {
+    "en": "Ankle joint",
+    "fi": "Ylempi nilkkanivel",
+    "latin": "Articulatio talocruralis",
+    "description": {
+      "en": "This joint lets you bring the front of your foot up toward your shin or point it downward.",
+      "fi": "Tämän nivelen avulla voit nostaa jalkaterän etuosaa kohti säärtä tai ojentaa sen alaspäin."
+    },
+    "sources": [
+      "https://teachmeanatomy.info/lower-limb/joints/ankle-joint/",
+      "https://www.terveyskirjasto.fi/ltt03807"
+    ]
+  }
+}

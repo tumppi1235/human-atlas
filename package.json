@@ -1,0 +1,14 @@
+{
+  "name": "human-atlas",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.12"},
+  "scripts": {
+    "bake": "node bake.mjs",
+    "build": "node build.mjs",
+    "test": "node test.mjs && node auth.test.mjs",
+    "production": "npm run build && npm test && node publish.mjs"
+  },
+  "dependencies": {"three": "0.180.0", "@vercel/functions": "^3.0.0"},
+  "devDependencies": {"esbuild": "0.28.2"}
+}

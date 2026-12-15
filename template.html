@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Human Atlas · 3D</title><style>/*STYLES*/</style></head>
+<body>
+<header>
+ <div class="brand"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" stroke="#77e1d0" stroke-linecap="round" stroke-width="3.1"><path d="M4 28 15.9 6q2-3.5 4 0L32 28"/><path d="M11 28 18 15.5 25 28" opacity=".8"/><circle cx="18" cy="27.3" r="2.1" fill="#77e1d0" stroke="none"/></svg>Human Atlas</div>
+ <div id="searchBox"><div class="searchbar"><i data-i="search"></i><input id="query" type="search" autocomplete="off" spellcheck="false" aria-controls="results" placeholder="Find a structure"><kbd>/</kbd><button class="plain" id="cancel" data-i="x"></button></div><div class="panel" id="results" hidden></div></div>
+ <div class="nav"><button id="openSearch" data-i="search"></button><button id="lang">FI</button><button id="info" data-i="info"></button><button class="primary" id="present"></button></div>
+</header>
+<main id="stage">
+ <div id="plane"></div><div id="labels"></div><canvas id="ink"></canvas>
+ <div id="loading" role="status">Loading anatomy…</div>
+</main>
+<aside id="controls">
+ <div class="panel" id="layers"></div>
+ <div class="panel" id="jumps"></div>
+</aside>
+<button id="mobileMenu" class="panel" data-i="layers"></button>
+<aside id="details" class="panel" hidden></aside>
+<div id="tools" class="panel"></div>
+<div id="drawbar" class="panel" hidden></div>
+<div id="views" class="panel"></div>
+<div id="hint"></div><div id="credit"><button id="about">Z-Anatomy · CC BY-SA 4.0</button></div>
+<button id="exit" class="panel" hidden></button>
+<div id="tip" hidden></div>
+<dialog id="help"><div id="instructions"></div><details><summary id="legal"></summary><pre><!--LICENSES--></pre></details></dialog>
+<script type="application/octet-stream" id="data"><!--ASSETS--></script>
+<script>/*BUNDLE*/</script></body></html>
